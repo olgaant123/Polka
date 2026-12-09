@@ -99,7 +99,7 @@ fun PolkaComposeMockups() {
     var tab by remember { mutableStateOf(PolkaTab.PICK) }
     var page by remember { mutableStateOf("main") }
     PolkaTheme {
-        Surface(Modifier.fillMaxSize(), color = PolkaColors.canvas) {
+        Surface(Modifier.fillMaxSize().statusBarsPadding(), color = PolkaColors.canvas) {
             when (page) {
                 "recipe" -> RecipeScreen(onBack = { page = "main" })
                 "ingredients" -> IngredientPickerScreen()

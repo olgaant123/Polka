@@ -1,0 +1,206 @@
+{
+  "recipes": [
+    {
+      "id": 1,
+      "name": "Омлет с помидорами",
+      "minutes": 15,
+      "servings": 2,
+      "ingredients": [
+        { "name": "яйцо", "amount": "3 шт.", "essential": true },
+        { "name": "помидор", "amount": "1 шт.", "essential": true },
+        { "name": "молоко", "amount": "50 мл" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Гречка с сливочным маслом",
+      "minutes": 25,
+      "servings": 2,
+      "ingredients": [
+        { "name": "гречка", "amount": "150 г", "essential": true },
+        { "name": "масло сливочное", "amount": "20 г" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Макароны с сыром",
+      "minutes": 20,
+      "servings": 2,
+      "ingredients": [
+        { "name": "макароны", "amount": "200 г", "essential": true },
+        { "name": "сыр", "amount": "80 г" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Картофельное пюре",
+      "minutes": 30,
+      "servings": 3,
+      "ingredients": [
+        { "name": "картофель", "amount": "800 г", "essential": true },
+        { "name": "молоко", "amount": "100 мл" },
+        { "name": "масло сливочное", "amount": "30 г" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Салат из огурцов со сметаной",
+      "minutes": 10,
+      "servings": 2,
+      "ingredients": [
+        { "name": "огурец", "amount": "2 шт.", "essential": true },
+        { "name": "сметана", "amount": "2 ст. л." },
+        { "name": "укроп", "amount": "пучок" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Сырники",
+      "minutes": 25,
+      "servings": 3,
+      "ingredients": [
+        { "name": "творог", "amount": "400 г", "essential": true },
+        { "name": "яйцо", "amount": "1 шт.", "essential": true },
+        { "name": "мука", "amount": "3 ст. л." },
+        { "name": "сахар", "amount": "1 ст. л." },
+        { "name": "масло растительное", "amount": "для жарки" }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Тосты с яйцом",
+      "minutes": 10,
+      "servings": 1,
+      "ingredients": [
+        { "name": "хлеб", "amount": "2 ломтика", "essential": true },
+        { "name": "яйцо", "amount": "1 шт.", "essential": true },
+        { "name": "масло сливочное", "amount": "10 г" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Куриный суп с картофелем",
+      "minutes": 45,
+      "servings": 4,
+      "ingredients": [
+        { "name": "курица", "amount": "400 г", "essential": true },
+        { "name": "картофель", "amount": "3 шт.", "essential": true },
+        { "name": "морковь", "amount": "1 шт." },
+        { "name": "лук", "amount": "1 шт." },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Куриный плов",
+      "minutes": 50,
+      "servings": 4,
+      "ingredients": [
+        { "name": "рис", "amount": "200 г", "essential": true },
+        { "name": "курица", "amount": "300 г", "essential": true },
+        { "name": "морковь", "amount": "1 шт." },
+        { "name": "лук", "amount": "1 шт." },
+        { "name": "масло растительное", "amount": "2 ст. л." },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Блины на молоке",
+      "minutes": 40,
+      "servings": 4,
+      "ingredients": [
+        { "name": "мука", "amount": "200 г", "essential": true },
+        { "name": "молоко", "amount": "400 мл", "essential": true },
+        { "name": "яйцо", "amount": "2 шт." },
+        { "name": "сахар", "amount": "1 ст. л." },
+        { "name": "масло растительное", "amount": "2 ст. л." },
+        { "name": "соль", "amount": "щепотка" }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Яичница с помидорами",
+      "minutes": 10,
+      "servings": 1,
+      "ingredients": [
+        { "name": "яйцо", "amount": "3 шт.", "essential": true },
+        { "name": "помидор", "amount": "1 шт." },
+        { "name": "масло растительное", "amount": "1 ст. л.", "essential": true },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Паста с помидорами и чесноком",
+      "minutes": 20,
+      "servings": 2,
+      "ingredients": [
+        { "name": "макароны", "amount": "200 г", "essential": true },
+        { "name": "помидор", "amount": "3 шт.", "essential": true },
+        { "name": "чеснок", "amount": "2 зубчика" },
+        { "name": "масло растительное", "amount": "2 ст. л." },
+        { "name": "сыр", "amount": "50 г" },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Тушёный картофель с морковью",
+      "minutes": 40,
+      "servings": 3,
+      "ingredients": [
+        { "name": "картофель", "amount": "5 шт.", "essential": true },
+        { "name": "морковь", "amount": "1 шт.", "essential": true },
+        { "name": "лук", "amount": "1 шт." },
+        { "name": "масло растительное", "amount": "2 ст. л." },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Гречка с курицей",
+      "minutes": 35,
+      "servings": 2,
+      "ingredients": [
+        { "name": "гречка", "amount": "150 г", "essential": true },
+        { "name": "курица", "amount": "300 г", "essential": true },
+        { "name": "лук", "amount": "1 шт." },
+        { "name": "морковь", "amount": "1 шт." },
+        { "name": "масло растительное", "amount": "2 ст. л." },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Салат из огурцов и помидоров",
+      "minutes": 10,
+      "servings": 2,
+      "ingredients": [
+        { "name": "огурец", "amount": "2 шт.", "essential": true },
+        { "name": "помидор", "amount": "2 шт.", "essential": true },
+        { "name": "лук", "amount": "0.5 шт." },
+        { "name": "масло растительное", "amount": "1 ст. л." },
+        { "name": "соль", "amount": "по вкусу" }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Овсянка с яблоком",
+      "minutes": 10,
+      "servings": 1,
+      "ingredients": [
+        { "name": "овсянка", "amount": "50 г", "essential": true },
+        { "name": "молоко", "amount": "200 мл", "essential": true },
+        { "name": "яблоко", "amount": "1 шт." },
+        { "name": "сахар", "amount": "1 ч. л." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "synonyms": [
+    { "synonym": "томат", "canonical": "помидор" },
+    { "synonym": "картошка", "canonical": "картофель" },
+    { "synonym": "курятина", "canonical": "курица" },
+    { "synonym": "греча", "canonical": "гречка" },
+    { "synonym": "тесто", "canonical": "мука" }
+  ]
+}
