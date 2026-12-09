@@ -85,3 +85,4 @@ class PickViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { pantryRepo.clear() }
     }
 }
+

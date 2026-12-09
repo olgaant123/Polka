@@ -75,3 +75,4 @@ interface RecipeDao {
     @Query("DELETE FROM favorites WHERE recipeId = :id")
     suspend fun removeFavorite(id: Long)
 }
+

@@ -55,3 +55,4 @@ class ResultsViewModel(app: Application) : AndroidViewModel(app) {
         onlyFast.value = value
     }
 }
+

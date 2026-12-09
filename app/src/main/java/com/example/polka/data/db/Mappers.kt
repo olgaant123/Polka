@@ -20,3 +20,4 @@ internal fun RecipeWithIngredients.toDomain(): Recipe = Recipe(
     },
     steps = steps.sortedBy { it.stepNumber }.map { it.text },
 )
+

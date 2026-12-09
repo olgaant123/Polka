@@ -19,3 +19,4 @@ abstract class PolkaDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao
     abstract fun shoppingDao(): ShoppingDao
 }
+

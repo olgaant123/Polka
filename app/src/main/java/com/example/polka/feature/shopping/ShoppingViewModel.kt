@@ -37,3 +37,4 @@ class ShoppingViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { shoppingRepository.clear() }
     }
 }
+

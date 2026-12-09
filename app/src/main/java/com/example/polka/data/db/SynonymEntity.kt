@@ -22,3 +22,4 @@ data class SynonymEntity(
     @PrimaryKey val synonym: String, // нормализованное имя синонима
     val canonicalId: Long,           // id канонического ингредиента
 )
+

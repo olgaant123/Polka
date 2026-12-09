@@ -30,3 +30,4 @@ class FavoritesViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { favoritesRepository.removeFavorite(recipeId) }
     }
 }
+

@@ -26,3 +26,4 @@ class FavoritesRepositoryImpl(
         dao.removeFavorite(id)
     }
 }
+

@@ -19,9 +19,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -33,24 +35,32 @@ import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTheme
 import com.example.polka.core.ui.theme.PolkaTypography
+import com.example.polka.feature.auth.LoginScreen
+import com.example.polka.feature.auth.RegistrationScreen
 import com.example.polka.feature.favorites.FavoritesScreen
-import com.example.polka.feature.profile.ProfileStubScreen
+import com.example.polka.feature.profile.ProfileScreen
 import com.example.polka.feature.recipes.RecipeScreen
 import com.example.polka.feature.recipes.ResultsScreen
 import com.example.polka.feature.search.PickScreen
+import com.example.polka.feature.settings.SettingsViewModel
 import com.example.polka.feature.shopping.ShoppingListScreen
 import com.example.polka.feature.stats.StatisticsScreen
 
 /**
- * Спринт 2: корневая навигация — 5 вкладок нижнего бара из макета
- * (Подбор, Избранное, Покупки, Статистика, Профиль) плюс маршруты
- * выдачи «Можно приготовить» и карточки рецепта `recipe/{id}`.
+ * Спринт 3: корневая навигация — 5 вкладок нижнего бара из макета плюс
+ * маршруты выдачи, карточки рецепта `recipe/{id}`, входа `login` и
+ * регистрации `register` (экраны авторизации — без нижнего бара).
+ *
+ * Тема строится с учётом настройки «Крупный шрифт» (55+): значение
+ * читается до отрисовки любого экрана.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            PolkaTheme {
+            val settings: SettingsViewModel = viewModel()
+            val largeText by settings.largeText.collectAsState()
+            PolkaTheme(largeText = largeText) {
                 PolkaNavRoot()
             }
         }
@@ -65,6 +75,8 @@ private object Routes {
     const val SHOPPING = "shopping"
     const val STATS = "stats"
     const val PROFILE = "profile"
+    const val LOGIN = "login"
+    const val REGISTER = "register"
 
     fun recipe(id: Long) = "recipe/$id"
 }
@@ -130,7 +142,28 @@ private fun PolkaNavRoot() {
                 StatisticsScreen()
             }
             composable(Routes.PROFILE) {
-                ProfileStubScreen()
+                ProfileScreen(onLogin = { navController.navigate(Routes.LOGIN) })
+            }
+            composable(Routes.LOGIN) {
+                LoginScreen(
+                    onRegister = {
+                        navController.navigate(Routes.REGISTER) {
+                            popUpTo(Routes.LOGIN) { inclusive = true }
+                        }
+                    },
+                    onDone = { navController.popBackStack(Routes.PROFILE, inclusive = false) },
+                    onGuest = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.REGISTER) {
+                RegistrationScreen(
+                    onLogin = {
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(Routes.REGISTER) { inclusive = true }
+                        }
+                    },
+                    onDone = { navController.popBackStack(Routes.PROFILE, inclusive = false) },
+                )
             }
         }
     }
@@ -170,3 +203,4 @@ private fun PolkaBottomBar(selected: String?, onSelect: (String) -> Unit) {
         }
     }
 }
+

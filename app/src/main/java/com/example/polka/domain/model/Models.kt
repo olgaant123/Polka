@@ -45,3 +45,11 @@ data class Stats(
     val foundRecipes: Int = 0,
     val cookedRecipes: Int = 0,
 )
+
+/** Аккаунт вошедшего пользователя (спринт 3, US 6.1); null = гостевой режим. */
+data class Account(
+    val id: String,        // UUID пользователя Supabase
+    val email: String,
+    val displayName: String,
+)
+

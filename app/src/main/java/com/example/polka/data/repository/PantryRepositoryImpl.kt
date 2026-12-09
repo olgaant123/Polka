@@ -35,3 +35,4 @@ class PantryRepositoryImpl(private val context: Context) : PantryRepository {
         context.pantryDataStore.edit { it[key] = emptySet() }
     }
 }
+

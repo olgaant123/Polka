@@ -32,3 +32,4 @@ class StatsRepositoryImpl(private val context: Context) : StatsRepository {
         context.statsDataStore.edit { it[cookedKey] = (it[cookedKey] ?: 0) + 1 }
     }
 }
+

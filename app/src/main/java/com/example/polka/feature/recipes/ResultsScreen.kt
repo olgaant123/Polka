@@ -186,3 +186,4 @@ private fun EmptyResults(onlyFast: Boolean) {
         )
     }
 }
+

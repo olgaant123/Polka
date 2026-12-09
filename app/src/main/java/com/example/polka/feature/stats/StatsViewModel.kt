@@ -24,3 +24,4 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
             .map { StatisticsUiState(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatisticsUiState())
 }
+

@@ -22,3 +22,4 @@ interface ShoppingDao {
     @Query("DELETE FROM shopping_items")
     suspend fun clear()
 }
+

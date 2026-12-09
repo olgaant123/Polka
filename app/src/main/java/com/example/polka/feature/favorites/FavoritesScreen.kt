@@ -156,3 +156,4 @@ private fun EmptyFavorites(modifier: Modifier = Modifier) {
         )
     }
 }
+

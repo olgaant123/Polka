@@ -32,26 +32,41 @@ object PolkaDimens {
     val navHeight = 70.dp
 }
 
-val PolkaTypography = Typography(
+/**
+ * Типографика макета, построенная функцией — спринт 3 научил тему
+ * масштабироваться (крупный шрифт для 55+): scale = 1.0f — обычный
+ * размер, scale = 1.25f — увеличенный. `24.sp * scale` корректно
+ * умножает TextUnit на число.
+ */
+private fun polkaTypography(scale: Float) = Typography(
     headlineSmall = Typography().headlineSmall.copy(
-        fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp,
+        fontWeight = FontWeight.Bold, fontSize = 24.sp * scale, lineHeight = 32.sp * scale,
     ),
     titleLarge = Typography().titleLarge.copy(
-        fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp,
+        fontWeight = FontWeight.Bold, fontSize = 18.sp * scale, lineHeight = 24.sp * scale,
     ),
     titleMedium = Typography().titleMedium.copy(
-        fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp,
+        fontWeight = FontWeight.SemiBold, fontSize = 16.sp * scale, lineHeight = 22.sp * scale,
     ),
     bodyMedium = Typography().bodyMedium.copy(
-        fontSize = 14.sp, lineHeight = 20.sp,
+        fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
     ),
     labelSmall = Typography().labelSmall.copy(
-        fontSize = 11.sp, lineHeight = 14.sp,
+        fontSize = 11.sp * scale, lineHeight = 14.sp * scale,
     ),
 )
 
+/** Обычная типографика — экраны спринтов 1–2 ссылаются на этот объект. */
+val PolkaTypography = polkaTypography(scale = 1.0f)
+
+/** Крупная типографика для режима «Крупный шрифт» (55+). */
+val PolkaTypographyLarge = polkaTypography(scale = 1.25f)
+
 @Composable
-fun PolkaTheme(content: @Composable () -> Unit) {
+fun PolkaTheme(
+    largeText: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     // Тема светлая и фиксированная: контраст из макета рассчитан на аудиторию 55+.
     MaterialTheme(
         colorScheme = lightColorScheme(
@@ -62,7 +77,8 @@ fun PolkaTheme(content: @Composable () -> Unit) {
             surface = PolkaColors.white,
             onSurface = PolkaColors.ink,
         ),
-        typography = PolkaTypography,
+        typography = if (largeText) PolkaTypographyLarge else PolkaTypography,
         content = content,
     )
 }
+

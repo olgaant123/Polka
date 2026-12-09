@@ -20,3 +20,4 @@ object SynonymSeed {
             json.decodeFromString(SynonymSeedFile.serializer(), reader.readText())
         }
 }
+

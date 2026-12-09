@@ -101,3 +101,4 @@ data class ShoppingItemEntity(
     val isChecked: Boolean = false,
     val addedAt: Long = System.currentTimeMillis(),
 )
+
