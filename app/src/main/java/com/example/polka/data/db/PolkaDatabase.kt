@@ -8,11 +8,14 @@ import androidx.room.RoomDatabase
         RecipeEntity::class,
         IngredientEntity::class,
         RecipeIngredientEntity::class,
-        SynonymEntity::class,
+        RecipeStepEntity::class,
+        FavoriteEntity::class,
+        ShoppingItemEntity::class,
     ],
-    version = 2,
+    version = 2, // спринт 2: + steps, favorites, shopping_items
     exportSchema = false,
 )
 abstract class PolkaDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao
+    abstract fun shoppingDao(): ShoppingDao
 }

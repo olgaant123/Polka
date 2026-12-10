@@ -6,16 +6,17 @@ import kotlinx.serialization.json.Json
 
 /** Формат файла assets/recipes.json. */
 @Serializable
-data class RecipeSeedFile(val recipes: List<SeedRecipe>)
+data class RecipeSeedFile(val recipes: List<RecipeSeed>)
 
 @Serializable
-data class SeedRecipe(
+data class RecipeSeed(
     val id: Long,
     val name: String,
     val imageUrl: String? = null,
     val minutes: Int,
     val servings: Int,
     val ingredients: List<IngredientSeed>,
+    val steps: List<String> = emptyList(), // спринт 2, US 3.1
 )
 
 @Serializable
@@ -25,7 +26,7 @@ data class IngredientSeed(
     val essential: Boolean = false,
 )
 
-object RecipeSeed {
+object RecipeSeedLoader {
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -34,3 +35,4 @@ object RecipeSeed {
             json.decodeFromString(RecipeSeedFile.serializer(), reader.readText())
         }
 }
+

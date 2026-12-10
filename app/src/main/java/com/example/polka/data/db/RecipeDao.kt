@@ -16,33 +16,30 @@ data class RecipeIngredientWithIngredient(
     val ingredient: IngredientEntity,
 )
 
-/** Рецепт со списком ингредиентов, как он нужен домену. */
+/** Рецепт с ингредиентами и шагами, как он нужен домену. */
 data class RecipeWithIngredients(
     @Embedded val recipe: RecipeEntity,
-    @Relation(
-        parentColumn = "id",
-        entityColumn = "recipeId",
-        entity = RecipeIngredientEntity::class
-    )
+    @Relation(entity = RecipeIngredientEntity::class, parentColumn = "id", entityColumn = "recipeId")
     val items: List<RecipeIngredientWithIngredient>,
+    @Relation(parentColumn = "id", entityColumn = "recipeId")
+    val steps: List<RecipeStepEntity>,
 )
 
 @Dao
 interface RecipeDao {
 
+    // ---------- рецепты ----------
+
     @Transaction
     @Query("SELECT * FROM recipes ORDER BY name")
     fun observeAllWithIngredients(): Flow<List<RecipeWithIngredients>>
 
-    @Query(
-        "SELECT DISTINCT i.* FROM ingredients i " +
-                "LEFT JOIN synonyms s ON s.canonicalId = i.id " +
-                "WHERE i.name LIKE '%' || :query || '%' " +
-                "   OR s.synonym LIKE '%' || :query || '%' " +
-                "ORDER BY i.name LIMIT 8",
-    )
-    suspend fun searchIngredients(query: String): List<IngredientEntity>
+    @Transaction
+    @Query("SELECT * FROM recipes WHERE id = :id")
+    fun observeRecipeById(id: Long): Flow<RecipeWithIngredients?>
 
+    @Query("SELECT * FROM ingredients WHERE name LIKE '%' || :query || '%' ORDER BY name LIMIT 8")
+    suspend fun searchIngredients(query: String): List<IngredientEntity>
 
     @Query("SELECT COUNT(*) FROM recipes")
     suspend fun countRecipes(): Int
@@ -56,10 +53,25 @@ interface RecipeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRecipeIngredients(links: List<RecipeIngredientEntity>)
 
-    @Query("SELECT * FROM ingredients WHERE name = :name LIMIT 1")
-    suspend fun findIngredientByName(name: String): IngredientEntity?
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSynonyms(synonyms: List<SynonymEntity>)
+    suspend fun insertSteps(steps: List<RecipeStepEntity>)
 
+    // ---------- избранное (US 4.1) ----------
+
+    @Transaction
+    @Query(
+        "SELECT r.* FROM recipes r " +
+            "INNER JOIN favorites f ON f.recipeId = r.id " +
+            "ORDER BY f.addedAt DESC"
+    )
+    fun observeFavoriteRecipes(): Flow<List<RecipeWithIngredients>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE recipeId = :id)")
+    fun observeIsFavorite(id: Long): Flow<Boolean>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addFavorite(favorite: FavoriteEntity)
+
+    @Query("DELETE FROM favorites WHERE recipeId = :id")
+    suspend fun removeFavorite(id: Long)
 }

@@ -19,6 +19,8 @@ data class Recipe(
     val minutes: Int,
     val servings: Int,
     val ingredients: List<RecipeIngredient>,
+    /** Шаги приготовления — порядок совпадает с порядком в базе (нумерация с 1). */
+    val steps: List<String> = emptyList(),
 )
 
 /** Рецепт, попавший в выдачу подбора. */
@@ -29,3 +31,17 @@ data class MatchedRecipe(
 ) {
     val missingCount: Int get() = missing.size
 }
+
+/** Позиция списка покупок (US 4.2). */
+data class ShoppingItem(
+    val id: Long,
+    val name: String,     // нормализованное
+    val amount: String,
+    val isChecked: Boolean,
+)
+
+/** Счётчики статистики (US 5.1). */
+data class Stats(
+    val foundRecipes: Int = 0,
+    val cookedRecipes: Int = 0,
+)

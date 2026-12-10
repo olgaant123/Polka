@@ -20,13 +20,14 @@ data class ResultsUiState(
 
 /**
  * Экран «Можно приготовить» (US 2.1, 2.2): выдача подбора
- * с фильтром «До 30 минут».
+ * с фильтром «До 30 минут»; размер выдачи уходит в статистику (US 5.1).
  */
 class ResultsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val container = (app as PolkaApp).container
     private val recipeRepo = container.recipeRepository
     private val matchRecipes = container.matchRecipes
+    private val statsRepository = container.statsRepository
 
     private val onlyFast = MutableStateFlow(false)
 
@@ -41,6 +42,8 @@ class ResultsViewModel(app: Application) : AndroidViewModel(app) {
         onlyFast,
     ) { recipes, pantry, fast ->
         val all = matchRecipes(recipes, pantry)
+        // «Рецептов найдено» в статистике = размер последней выдачи подбора.
+        viewModelScope.launch { statsRepository.setFound(all.size) }
         ResultsUiState(
             onlyFast = fast,
             total = all.size,

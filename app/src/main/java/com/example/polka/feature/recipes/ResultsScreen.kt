@@ -1,5 +1,6 @@
 package com.example.polka.feature.recipes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,8 +33,6 @@ import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTypography
 import com.example.polka.domain.model.MatchedRecipe
-import androidx.compose.foundation.layout.statusBarsPadding
-
 
 /** Склонение слова «ингредиент»: 1 ингредиент / 2 ингредиента / 5 ингредиентов. */
 private fun ingredientWord(n: Int): String = when {
@@ -46,15 +45,12 @@ private fun ingredientWord(n: Int): String = when {
 fun ResultsScreen(
     viewModel: ResultsViewModel = viewModel(),
     onBack: () -> Unit,
+    onRecipe: (recipeId: Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Surface(Modifier.fillMaxSize(), color = PolkaColors.canvas) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-        ) {
+        Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -108,7 +104,7 @@ fun ResultsScreen(
                     ),
                 ) {
                     items(state.recipes, key = { it.recipe.id }) { matched ->
-                        RecipeCard(matched)
+                        RecipeCard(matched, onClick = { onRecipe(matched.recipe.id) })
                         Spacer(Modifier.height(10.dp))
                     }
                 }
@@ -118,13 +114,13 @@ fun ResultsScreen(
 }
 
 @Composable
-private fun RecipeCard(matched: MatchedRecipe) {
+private fun RecipeCard(matched: MatchedRecipe, onClick: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = PolkaColors.white),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 0.dp),
+            .clickable(onClick = onClick),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(PolkaDimens.cardRadius),
     ) {
         Column(Modifier.padding(16.dp)) {
