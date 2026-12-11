@@ -5,19 +5,24 @@ import com.example.polka.domain.model.Recipe
 import com.example.polka.domain.repository.AccountRepository
 import com.example.polka.domain.repository.FavoritesRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 
 /**
- * Спринт 3, US 6.3: избранное — локально Room, зеркально в Supabase.
+ * Избранное: локальный раздел — то, что видно на устройстве; облако —
+ * копия раздела аккаунта (обновление «данные по аккаунтам»).
  *
- * Принцип «локальная база — источник истины»: запись сначала в Room (UI
- * обновляется мгновенно и работает без сети), затем — попытка отправить
- * в облако; её неудача тихо игнорируется. При входе выполняется двустороннее
- * слияние (union): в облако уходит всё локальное, на устройство — то,
- * чего не было локально.
+ * Пока пользователь вошёл: запись идёт в его локальный раздел (UI
+ * обновляется мгновенно, работает без сети) и зеркалится в Supabase;
+ * неудача сети тихо игнорируется — при следующем входе облако всё равно
+ * восторжествует только в части облачных данных.
+ *
+ * При входе в аккаунт (syncNow) действует ЗАМЕЩЕНИЕ, а не слияние:
+ * локальный раздел аккаунта становится точной копией облачного списка.
+ * Накопленное гостём в облако не попадает — у каждого владельца свои
+ * данные. Гостевой раздел не стирается: после выхода из аккаунта
+ * приложение вернётся к нему.
  */
 class SyncedFavoritesRepository(
-    private val local: FavoritesRepository,       // FavoritesRepositoryImpl из спринта 2
+    private val local: FavoritesRepositoryImpl,   // локальный слой с разделами
     private val remote: SupabaseUserData,
     private val accountRepository: AccountRepository,
 ) : FavoritesRepository {
@@ -28,32 +33,21 @@ class SyncedFavoritesRepository(
 
     override suspend fun addFavorite(id: Long) {
         local.addFavorite(id)
-        pushToCloud(id)
+        val uid = accountRepository.currentUserId() ?: return // гость — только локально
+        runCatching { remote.pushFavorite(uid, id) }
     }
 
     override suspend fun removeFavorite(id: Long) {
         local.removeFavorite(id)
-        val uid = accountRepository.currentUserId() ?: return // гость — только локально
+        val uid = accountRepository.currentUserId() ?: return
         runCatching { remote.deleteFavorite(uid, id) }
     }
 
     /** Вызывается SyncCoordinator при входе/восстановлении сессии. */
     suspend fun syncNow(userId: String) {
         runCatching {
-            val remoteIds = remote.fetchFavorites(userId).mapNotNull { it.toLongOrNull() }.toSet()
-            val localIds = local.favoriteRecipes.first().map { it.id }.toSet()
-
-            // с облака на устройство: то, чего нет локально
-            (remoteIds - localIds).forEach { local.addFavorite(it) }
-
-            // с устройства в облако: всё локальное
-            remote.pushFavorites(userId, localIds)
+            val remoteIds = remote.fetchFavorites(userId).mapNotNull { it.toLongOrNull() }
+            local.replaceForOwner(userId, remoteIds)
         }
     }
-
-    private suspend fun pushToCloud(id: Long) {
-        val uid = accountRepository.currentUserId() ?: return
-        runCatching { remote.pushFavorite(uid, id) }
-    }
 }
-

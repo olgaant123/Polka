@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.polka.PolkaApp
+import com.example.polka.domain.model.PantryItem
+import com.example.polka.domain.model.Units
 import com.example.polka.domain.model.normalizeName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -17,14 +19,16 @@ import kotlinx.coroutines.launch
 data class PickUiState(
     val query: String = "",
     val suggestions: List<String> = emptyList(),
-    val pantry: List<String> = emptyList(),
+    /** Кладовая: имя + количество + единица («яйцо · 3 шт»). */
+    val pantry: List<PantryItem> = emptyList(),
 ) {
     val canMatch: Boolean get() = pantry.isNotEmpty()
 }
 
 /**
- * Экран «Что есть дома?» (US 1.1): ввод с подсказками из справочника
- * ингредиентов и теги кладовой.
+ * Экран «Что есть дома?» (US 1.1 + количество): ввод с подсказками
+ * из справочника ингредиентов, количество и единица у каждого продукта,
+ * теги кладовой с редактированием.
  */
 class PickViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -34,20 +38,14 @@ class PickViewModel(app: Application) : AndroidViewModel(app) {
 
     private val query = MutableStateFlow("")
     private val suggestions = MutableStateFlow<List<String>>(emptyList())
-    private val pantryNow = MutableStateFlow<Set<String>>(emptySet())
     private var searchJob: Job? = null
 
-    init {
-        // Поддерживаем снимок кладовой, чтобы не показывать уже добавленные продукты
-        viewModelScope.launch { pantryRepo.pantry.collect { pantryNow.value = it } }
-    }
-
     val uiState: StateFlow<PickUiState> =
-        combine(query, suggestions, pantryRepo.pantry) { q, sugg, pantry ->
+        combine(suggestions, pantryRepo.pantry) { sugg, pantry ->
             PickUiState(
-                query = q,
+                query = query.value,
                 suggestions = sugg,
-                pantry = pantry.sorted(),
+                pantry = pantry,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PickUiState())
 
@@ -63,18 +61,30 @@ class PickViewModel(app: Application) : AndroidViewModel(app) {
             suggestions.value = recipeRepo
                 .searchIngredients(normalizeName(value))
                 .map { it.name }
-                .filterNot { name -> name in pantryNow.value }
         }
     }
 
-    /** Добавить продукт: из подсказки или как свободный ввод. */
-    fun add(name: String) {
+    /**
+     * Добавить продукт со своим количеством и единицей — кнопка «＋».
+     * Количество можно не указывать: подбор всё равно идёт по имени.
+     */
+    fun add(name: String, amount: String, unit: String) {
         val clean = name.trim()
         if (clean.isNotEmpty()) {
-            viewModelScope.launch { pantryRepo.add(clean) }
+            viewModelScope.launch { pantryRepo.add(clean, amount, unit) }
         }
         query.value = ""
         suggestions.value = emptyList()
+    }
+
+    /** Быстрое добавление из подсказки: без количества (по умолчанию «шт»). */
+    fun addSuggestion(name: String) {
+        add(name, "", Units.default)
+    }
+
+    /** Изменить количество/единицу у продукта в кладовой. */
+    fun update(name: String, amount: String, unit: String) {
+        viewModelScope.launch { pantryRepo.update(name, amount, unit) }
     }
 
     fun remove(name: String) {
@@ -85,4 +95,3 @@ class PickViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { pantryRepo.clear() }
     }
 }
-

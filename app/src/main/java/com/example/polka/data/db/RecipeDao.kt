@@ -56,23 +56,30 @@ interface RecipeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSteps(steps: List<RecipeStepEntity>)
 
-    // ---------- избранное (US 4.1) ----------
+    // ---------- избранное (US 4.1; разделы по владельцу) ----------
 
     @Transaction
     @Query(
         "SELECT r.* FROM recipes r " +
-            "INNER JOIN favorites f ON f.recipeId = r.id " +
+            "INNER JOIN favorites f ON f.recipeId = r.id AND f.ownerId = :ownerId " +
             "ORDER BY f.addedAt DESC"
     )
-    fun observeFavoriteRecipes(): Flow<List<RecipeWithIngredients>>
+    fun observeFavoriteRecipes(ownerId: String): Flow<List<RecipeWithIngredients>>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE recipeId = :id)")
-    fun observeIsFavorite(id: Long): Flow<Boolean>
+    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE recipeId = :id AND ownerId = :ownerId)")
+    fun observeIsFavorite(id: Long, ownerId: String): Flow<Boolean>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun addFavorite(favorite: FavoriteEntity)
 
-    @Query("DELETE FROM favorites WHERE recipeId = :id")
-    suspend fun removeFavorite(id: Long)
-}
+    @Query("DELETE FROM favorites WHERE recipeId = :id AND ownerId = :ownerId")
+    suspend fun removeFavorite(id: Long, ownerId: String)
 
+    /** Очистка одного раздела (вход: облако замещает локальные данные аккаунта). */
+    @Query("DELETE FROM favorites WHERE ownerId = :ownerId")
+    suspend fun clearFavorites(ownerId: String)
+
+    /** Массовая вставка раздела после очистки при входе в аккаунт. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertFavorites(favorites: List<FavoriteEntity>)
+}

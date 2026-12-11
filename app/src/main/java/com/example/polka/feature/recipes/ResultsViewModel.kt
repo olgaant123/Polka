@@ -21,6 +21,10 @@ data class ResultsUiState(
 /**
  * Экран «Можно приготовить» (US 2.1, 2.2): выдача подбора
  * с фильтром «До 30 минут»; размер выдачи уходит в статистику (US 5.1).
+ *
+ * Обновление после спринта 3: кладовая хранит продукты с количеством,
+ * но подбор по-прежнему идёт по именам — перед Use Case список
+ * сворачивается в набор имён.
  */
 class ResultsViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -40,8 +44,9 @@ class ResultsViewModel(app: Application) : AndroidViewModel(app) {
         recipeRepo.recipes,
         container.pantryRepository.pantry,
         onlyFast,
-    ) { recipes, pantry, fast ->
-        val all = matchRecipes(recipes, pantry)
+    ) { recipes, pantryList, fast ->
+        val pantryNames = pantryList.map { it.name }.toSet()
+        val all = matchRecipes(recipes, pantryNames)
         // «Рецептов найдено» в статистике = размер последней выдачи подбора.
         viewModelScope.launch { statsRepository.setFound(all.size) }
         ResultsUiState(
@@ -55,4 +60,3 @@ class ResultsViewModel(app: Application) : AndroidViewModel(app) {
         onlyFast.value = value
     }
 }
-

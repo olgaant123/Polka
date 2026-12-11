@@ -37,6 +37,9 @@ import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTypography
 import com.example.polka.domain.model.Recipe
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.widthIn
+import com.example.polka.core.ui.theme.RecipeImage
 
 /** Экран «Избранное» (US 4.1) — по макету FavoritesScreen из Figma. */
 @Composable
@@ -50,7 +53,7 @@ fun FavoritesScreen(
         Column(Modifier.fillMaxSize()) {
             Text(
                 "Избранное",
-                style = PolkaTypography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmall,
                 color = PolkaColors.ink,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -99,8 +102,15 @@ private fun FavoriteCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        RecipeImage(
+            imageUrl = recipe.imageUrl,
+            contentDescription = null,
+            modifier = Modifier
+                .size(72.dp)
+                .clip(RoundedCornerShape(PolkaDimens.cardRadius)),
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(recipe.name, style = PolkaTypography.titleMedium, color = PolkaColors.ink)
+            Text(recipe.name, style = MaterialTheme.typography.titleMedium, color = PolkaColors.ink)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.Schedule,
@@ -111,8 +121,9 @@ private fun FavoriteCard(
                 Spacer(Modifier.size(4.dp))
                 Text(
                     "${recipe.minutes} мин · ${recipe.ingredients.size} ингр.",
-                    style = PolkaTypography.labelSmall,
+                    style = MaterialTheme.typography.labelLarge,
                     color = PolkaColors.muted,
+                    maxLines = 1,
                 )
             }
         }
@@ -125,6 +136,7 @@ private fun FavoriteCard(
         }
     }
 }
+
 
 @Composable
 private fun EmptyFavorites(modifier: Modifier = Modifier) {
@@ -149,8 +161,14 @@ private fun EmptyFavorites(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            "В избранном пока ничего нет.\nСохраняйте понравившиеся блюда,\nчтобы они всегда были под рукой.",
-            style = PolkaTypography.bodyMedium,
+            "В избранном пока ничего нет.",
+            style = MaterialTheme.typography.titleMedium,
+            color = PolkaColors.muted,
+        )
+        Text(
+            "Сохраняйте понравившиеся блюда, чтобы они всегда были под рукой.",
+            modifier = Modifier.widthIn(max = 280.dp),
+            style = MaterialTheme.typography.bodyMedium,
             color = PolkaColors.muted,
             textAlign = TextAlign.Center,
         )

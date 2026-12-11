@@ -36,7 +36,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTypography
-
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.widthIn
 /** Склонение слова «товар»: 1 товар / 2 товара / 5 товаров. */
 private fun itemWord(n: Int): String = when {
     n % 10 == 1 && n % 100 != 11 -> "товар"
@@ -60,11 +61,11 @@ fun ShoppingListScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Список покупок", style = PolkaTypography.headlineSmall, color = PolkaColors.ink)
+                Text("Список покупок", style = MaterialTheme.typography.headlineSmall, color = PolkaColors.ink)
                 if (state.total > 0) {
                     Text(
                         "${state.total} ${itemWord(state.total)}",
-                        style = PolkaTypography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = PolkaColors.green,
                         modifier = Modifier
                             .clip(CircleShape)
@@ -90,18 +91,19 @@ fun ShoppingListScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column {
-                    Text("Куплено ${state.bought} из ${state.total}", style = PolkaTypography.titleMedium, color = PolkaColors.ink)
+                Column(Modifier.weight(1f)) {
+                    Text("Куплено ${state.bought} из ${state.total}", style = MaterialTheme.typography.titleMedium, color = PolkaColors.ink)
                     Text(
                         "Недостающие продукты из рецептов",
-                        style = PolkaTypography.labelSmall,
+                        style = MaterialTheme.typography.labelLarge,
                         color = PolkaColors.muted,
                     )
                 }
                 TextButton(onClick = viewModel::onClear) {
-                    Text("Очистить", style = PolkaTypography.labelSmall)
+                    Text("Очистить", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                 }
             }
+
 
             LazyColumn(
                 Modifier.weight(1f),
@@ -151,11 +153,11 @@ private fun ShoppingRow(
                 modifier = Modifier.size(28.dp),
                 colors = CheckboxDefaults.colors(checkedColor = PolkaColors.green),
             )
-            Text(name.replaceFirstChar { it.uppercase() }, style = PolkaTypography.bodyMedium, color = PolkaColors.ink)
+            Text(name.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, color = PolkaColors.ink)
         }
         Text(
             amount,
-            style = PolkaTypography.labelSmall,
+            style = MaterialTheme.typography.labelSmall,
             color = PolkaColors.muted,
             modifier = Modifier
                 .clip(RoundedCornerShape(6.dp))
@@ -189,16 +191,18 @@ private fun EmptyShopping(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
         Text(
             "Ваш список покупок пуст.",
-            style = PolkaTypography.titleMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = PolkaColors.muted,
         )
         Spacer(Modifier.height(5.dp))
         Text(
-            "Добавляйте недостающие продукты из\nрецептов, чтобы не забыть купить их в\nмагазине.",
-            style = PolkaTypography.bodyMedium,
+            "Добавляйте недостающие продукты из рецептов, чтобы не забыть купить их в магазине.",
+            modifier = Modifier.widthIn(max = 280.dp),
+            style = MaterialTheme.typography.bodyMedium,
             color = PolkaColors.muted,
             textAlign = TextAlign.Center,
         )
+
     }
 }
 

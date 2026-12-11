@@ -33,6 +33,12 @@ import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTypography
 import com.example.polka.domain.model.MatchedRecipe
+import androidx.compose.material3.MaterialTheme
+import com.example.polka.core.ui.theme.RecipeImage
+
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 
 /** Склонение слова «ингредиент»: 1 ингредиент / 2 ингредиента / 5 ингредиентов. */
 private fun ingredientWord(n: Int): String = when {
@@ -64,7 +70,7 @@ fun ResultsScreen(
                         tint = PolkaColors.ink,
                     )
                 }
-                Text("Можно приготовить", style = PolkaTypography.titleLarge, color = PolkaColors.ink)
+                Text("Можно приготовить", style = MaterialTheme.typography.titleLarge, color = PolkaColors.ink)
             }
 
             Row(
@@ -85,7 +91,7 @@ fun ResultsScreen(
                 if (state.total > 0) {
                     Text(
                         "найдено ${state.recipes.size} из ${state.total}",
-                        style = PolkaTypography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall,
                         color = PolkaColors.muted,
                         modifier = Modifier.align(Alignment.CenterVertically),
                     )
@@ -123,44 +129,55 @@ private fun RecipeCard(matched: MatchedRecipe, onClick: () -> Unit) {
             .clickable(onClick = onClick),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(PolkaDimens.cardRadius),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(matched.recipe.name, style = PolkaTypography.titleMedium, color = PolkaColors.ink)
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Default.Schedule,
-                    contentDescription = null,
-                    tint = PolkaColors.green,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.size(4.dp))
-                Text("${matched.recipe.minutes} мин", style = PolkaTypography.labelSmall, color = PolkaColors.muted)
-                Spacer(Modifier.size(16.dp))
-                if (matched.missingCount > 0) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            RecipeImage(
+                imageUrl = matched.recipe.imageUrl,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(PolkaDimens.cardRadius)),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(matched.recipe.name, style = MaterialTheme.typography.titleMedium, color = PolkaColors.ink)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Default.Schedule,
+                        contentDescription = null,
+                        tint = PolkaColors.green,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.size(4.dp))
+                    Text("${matched.recipe.minutes} мин", style = MaterialTheme.typography.labelSmall, color = PolkaColors.muted)
+                    Spacer(Modifier.size(16.dp))
+                    if (matched.missingCount > 0) {
+                        Text(
+                            "не хватает ${matched.missingCount} ${ingredientWord(matched.missingCount)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PolkaColors.muted,
+                        )
+                    } else {
+                        Text(
+                            "всё уже дома!",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = PolkaColors.darkGreen,
+                        )
+                    }
+                }
+                if (matched.missing.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        "не хватает ${matched.missingCount} ${ingredientWord(matched.missingCount)}",
-                        style = PolkaTypography.labelSmall,
+                        "Докупить: " + matched.missing.joinToString { it.name },
+                        style = MaterialTheme.typography.labelSmall,
                         color = PolkaColors.muted,
                     )
-                } else {
-                    Text(
-                        "всё уже дома!",
-                        style = PolkaTypography.labelSmall,
-                        color = PolkaColors.darkGreen,
-                    )
                 }
-            }
-            if (matched.missing.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Докупить: " + matched.missing.joinToString { it.name },
-                    style = PolkaTypography.labelSmall,
-                    color = PolkaColors.muted,
-                )
             }
         }
     }
 }
+
 
 @Composable
 private fun EmptyResults(onlyFast: Boolean) {
@@ -174,13 +191,13 @@ private fun EmptyResults(onlyFast: Boolean) {
         Text(
             if (onlyFast) "По этому набору нет быстрых рецептов"
             else "По этому набору пока нет рецептов",
-            style = PolkaTypography.titleMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = PolkaColors.ink,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             "Попробуйте добавить ещё продукты или снять фильтр «До 30 минут»",
-            style = PolkaTypography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium,
             color = PolkaColors.muted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )

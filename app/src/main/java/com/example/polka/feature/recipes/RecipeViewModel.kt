@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.polka.PolkaApp
+import com.example.polka.domain.model.PantryItem
 import com.example.polka.domain.model.Recipe
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +16,9 @@ import kotlinx.coroutines.launch
 
 data class RecipeUiState(
     val recipe: Recipe? = null,
+    /** Кладовая с количеством: «у вас 3 шт» рядом со статусом «есть дома». */
+    val pantryItems: List<PantryItem> = emptyList(),
+    /** Имена продуктов кладовой — для статусов и подбора недостающего. */
     val pantry: Set<String> = emptySet(),
     val isFavorite: Boolean = false,
     /** Уже добавили недостающие продукты в список покупок на этом экране. */
@@ -29,8 +33,9 @@ data class RecipeUiState(
 }
 
 /**
- * Карточка рецепта (US 3.1): ингредиенты со статусами «есть дома» / «купить»,
- * шаги приготовления, избранное, кнопки «Приготовлено» и «В список покупок».
+ * Карточка рецепта (US 3.1): ингредиенты со статусами «есть дома» / «купить»
+ * (с количеством из кладовой — «у вас 3 шт»), шаги приготовления,
+ * избранное, кнопки «Приготовлено» и «В список покупок».
  */
 class RecipeViewModel(
     app: Application,
@@ -49,10 +54,11 @@ class RecipeViewModel(
         container.favoritesRepository.isFavorite(recipeId),
         addedToShopping,
         cooked,
-    ) { recipe, pantry, favorite, added, cookedFlag ->
+    ) { recipe, pantryList, favorite, added, cookedFlag ->
         RecipeUiState(
             recipe = recipe,
-            pantry = pantry.map { it.trim().lowercase().replace("ё", "е") }.toSet(),
+            pantryItems = pantryList,
+            pantry = pantryList.map { it.name }.toSet(),
             isFavorite = favorite,
             addedToShopping = added,
             cooked = cookedFlag,
@@ -86,4 +92,3 @@ class RecipeViewModel(
         }
     }
 }
-

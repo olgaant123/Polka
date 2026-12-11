@@ -8,15 +8,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
 /**
- * Спринт 3, US 6.3: список покупок — локально Room, зеркально в Supabase.
+ * Список покупок: локальный раздел — то, что видно на устройстве; облако —
+ * копия раздела аккаунта (обновление «данные по аккаунтам»).
  *
- * Правила слияния при входе (syncNow): позиции с облака, которых нет
- * локально по имени, добавляются на устройство; затем весь локальный
- * список выгружается в облако замещением (clear + insert) — облако
- * становится точной копией устройства. Локальная позиция всегда важнее.
+ * При входе в аккаунт (syncNow) действует ЗАМЕЩЕНИЕ: локальный раздел
+ * аккаунта становится точной копией облачного списка. Гостевые покупки
+ * не переносятся в аккаунт и не пропадают — они ждут выхода в гостевом
+ * разделе.
  */
 class SyncedShoppingRepository(
-    private val local: ShoppingRepository,       // ShoppingRepositoryImpl из спринта 2
+    private val local: ShoppingRepositoryImpl,    // локальный слой с разделами
     private val remote: SupabaseUserData,
     private val accountRepository: AccountRepository,
 ) : ShoppingRepository {
@@ -49,28 +50,17 @@ class SyncedShoppingRepository(
     suspend fun syncNow(userId: String) {
         runCatching {
             val remoteRows = remote.fetchShopping(userId)
-            val localNames = local.items.first().map { it.name }.toSet()
-
-            // с облака на устройство: позиции, которых нет локально
-            remoteRows.filter { it.name !in localNames }.forEach { row ->
-                local.add(
-                    listOf(
-                        ShoppingItem(
-                            id = 0, // id присвоит Room
-                            name = row.name,
-                            amount = row.amount.orEmpty(),
-                            isChecked = row.checked,
-                        )
+            local.replaceForOwner(
+                userId,
+                remoteRows.map {
+                    ShoppingItem(
+                        id = 0, // id присвоит Room
+                        name = it.name,
+                        amount = it.amount.orEmpty(),
+                        isChecked = it.checked,
                     )
-                )
-            }
-
-            // с устройства в облако: локальный список замещает облачный
-            remote.clearShopping(userId)
-            local.items.first().forEach { row ->
-                remote.insertShoppingItem(userId, row.name, row.amount, row.isChecked)
-            }
+                }
+            )
         }
     }
 }
-

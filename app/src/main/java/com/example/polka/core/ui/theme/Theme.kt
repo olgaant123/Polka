@@ -48,13 +48,32 @@ private fun polkaTypography(scale: Float) = Typography(
     titleMedium = Typography().titleMedium.copy(
         fontWeight = FontWeight.SemiBold, fontSize = 16.sp * scale, lineHeight = 22.sp * scale,
     ),
+    titleSmall = Typography().titleSmall.copy(          // ← новый
+        fontWeight = FontWeight.SemiBold, fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
+    ),
+    bodyLarge = Typography().bodyLarge.copy(            // ← новый
+        fontSize = 16.sp * scale, lineHeight = 24.sp * scale,
+    ),
     bodyMedium = Typography().bodyMedium.copy(
         fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
+    ),
+    bodySmall = Typography().bodySmall.copy(            // ← новый
+        fontSize = 12.sp * scale, lineHeight = 16.sp * scale,
+    ),
+    labelLarge = Typography().labelLarge.copy(          // ← ключевой: все кнопки
+        fontWeight = FontWeight.Medium, fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
+    ),
+    labelMedium = Typography().labelMedium.copy(        // ← новый
+        fontWeight = FontWeight.Medium, fontSize = 12.sp * scale, lineHeight = 16.sp * scale,
     ),
     labelSmall = Typography().labelSmall.copy(
         fontSize = 11.sp * scale, lineHeight = 14.sp * scale,
     ),
+    headlineLarge = Typography().headlineLarge.copy(
+        fontSize = 36.sp * scale, lineHeight = 44.sp * scale,
+    ),
 )
+
 
 /** Обычная типографика — экраны спринтов 1–2 ссылаются на этот объект. */
 val PolkaTypography = polkaTypography(scale = 1.0f)

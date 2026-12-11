@@ -74,21 +74,7 @@ private val PolkaTypography = Typography(
     labelSmall = Typography().labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp)
 )
 
-@Composable
-fun PolkaTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = PolkaColors.green,
-            onPrimary = PolkaColors.white,
-            secondary = PolkaColors.darkGreen,
-            background = PolkaColors.canvas,
-            surface = PolkaColors.white,
-            onSurface = PolkaColors.ink
-        ),
-        typography = PolkaTypography,
-        content = content
-    )
-}
+
 
 private enum class PolkaTab(val title: String) {
     PICK("Подбор"), FAVORITES("Избранное"), SHOPPING("Покупки"), STATS("Статистика"), PROFILE("Профиль")
@@ -98,26 +84,24 @@ private enum class PolkaTab(val title: String) {
 fun PolkaComposeMockups() {
     var tab by remember { mutableStateOf(PolkaTab.PICK) }
     var page by remember { mutableStateOf("main") }
-    PolkaTheme {
-        Surface(Modifier.fillMaxSize().statusBarsPadding(), color = PolkaColors.canvas) {
-            when (page) {
-                "recipe" -> RecipeScreen(onBack = { page = "main" })
-                "ingredients" -> IngredientPickerScreen()
-                "login" -> LoginScreen(onRegister = { page = "register" })
-                "register" -> RegistrationScreen(onLogin = { page = "login" })
-                else -> Scaffold(
-                    containerColor = PolkaColors.canvas,
-                    bottomBar = { PolkaBottomBar(selected = tab, onSelect = { tab = it }) }
-                ) { inset ->
-                    Column(Modifier.fillMaxSize().padding(inset)) {
-                        PolkaHeader()
-                        when (tab) {
-                            PolkaTab.PICK -> PickScreen(onRecipe = { page = "recipe" })
-                            PolkaTab.FAVORITES -> FavoritesScreen(onRecipe = { page = "recipe" })
-                            PolkaTab.SHOPPING -> ShoppingListScreen()
-                            PolkaTab.STATS -> StatisticsScreen()
-                            PolkaTab.PROFILE -> ProfileScreen(onLogin = { page = "login" })
-                        }
+    Surface(Modifier.fillMaxSize().statusBarsPadding(), color = PolkaColors.canvas) {
+        when (page) {
+            "recipe" -> RecipeScreen(onBack = { page = "main" })
+            "ingredients" -> IngredientPickerScreen()
+            "login" -> LoginScreen(onRegister = { page = "register" })
+            "register" -> RegistrationScreen(onLogin = { page = "login" })
+            else -> Scaffold(
+                containerColor = PolkaColors.canvas,
+                bottomBar = { PolkaBottomBar(selected = tab, onSelect = { tab = it }) }
+            ) { inset ->
+                Column(Modifier.fillMaxSize().padding(inset)) {
+                    PolkaHeader()
+                    when (tab) {
+                        PolkaTab.PICK -> PickScreen(onRecipe = { page = "recipe" })
+                        PolkaTab.FAVORITES -> FavoritesScreen(onRecipe = { page = "recipe" })
+                        PolkaTab.SHOPPING -> ShoppingListScreen()
+                        PolkaTab.STATS -> StatisticsScreen()
+                        PolkaTab.PROFILE -> ProfileScreen(onLogin = { page = "login" })
                     }
                 }
             }

@@ -3,8 +3,9 @@ package com.example.polka.data.remote
 import kotlinx.serialization.Serializable
 
 /**
- * Спринт 3: строки облачных таблиц Supabase (листинг 2 руководства
- * по настройке). @Serializable — kotlinx-serialization.
+ * Строки облачных таблиц Supabase (листинг 2 руководства по настройке
+ * + таблица user_stats из обновления «данные по аккаунтам»).
+ * @Serializable — kotlinx-serialization.
  *
  * Служебные колонки (created_at, updated_at) объявлены со значениями
  * по умолчанию: при вставке мы их не передаём, при чтении — принимаем.
@@ -33,3 +34,11 @@ data class ShoppingRow(
     val updated_at: String? = null,
 )
 
+/** Счётчики статистики аккаунта (таблица user_stats). */
+@Serializable
+data class UserStatsRow(
+    val user_id: String? = null,
+    val found_recipes: Int = 0,
+    val cooked_recipes: Int = 0,
+    val updated_at: String? = null,
+)

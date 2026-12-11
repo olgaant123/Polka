@@ -44,6 +44,9 @@ import coil.compose.AsyncImage
 import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTypography
+import androidx.compose.material3.MaterialTheme
+import com.example.polka.core.ui.theme.RecipeImage
+import com.example.polka.domain.model.normalizeName
 
 /**
  * Карточка рецепта (US 3.1, спринт 2) — по макету RecipeScreen из Figma:
@@ -76,19 +79,13 @@ fun RecipeScreen(
                     Spacer(Modifier.width(6.dp))
                     Text("К списку")
                 }
-                IconButton(onClick = viewModel::onToggleFavorite) {
-                    Icon(
-                        Icons.Default.Bookmark,
-                        contentDescription = if (state.isFavorite) "Убрать из избранного" else "В избранное",
-                        tint = if (state.isFavorite) PolkaColors.darkGreen else PolkaColors.text,
-                    )
-                }
+
             }
 
             val recipe = state.recipe
             if (recipe == null) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text("Загрузка рецепта…", color = PolkaColors.muted, style = PolkaTypography.bodyMedium)
+                    Text("Загрузка рецепта…", color = PolkaColors.muted, style = MaterialTheme.typography.bodyMedium)
                 }
                 return@Column
             }
@@ -109,14 +106,14 @@ fun RecipeScreen(
                 ) {
                     // Фото блюда; если картинки нет — «мятная» заглушка с иконкой
                     if (recipe.imageUrl != null) {
-                        AsyncImage(
-                            model = recipe.imageUrl,
+                        RecipeImage(
+                            imageUrl = recipe.imageUrl,
                             contentDescription = recipe.name,
-                            contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp),
                         )
+
                     } else {
                         Box(
                             Modifier
@@ -136,7 +133,27 @@ fun RecipeScreen(
 
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Column {
-                            Text(recipe.name, style = PolkaTypography.titleLarge, color = PolkaColors.ink)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    recipe.name,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = PolkaColors.ink,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                IconButton(
+                                    onClick = viewModel::onToggleFavorite,
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Default.Bookmark,
+                                        contentDescription = if (state.isFavorite) "Убрать из избранного" else "В избранное",
+                                        tint = if (state.isFavorite) PolkaColors.darkGreen else PolkaColors.text,
+                                    )
+                                }
+                            }
                             Spacer(Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -148,7 +165,7 @@ fun RecipeScreen(
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     "${recipe.minutes} мин · ${recipe.servings} порц.",
-                                    style = PolkaTypography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = PolkaColors.text,
                                 )
                             }
@@ -159,15 +176,22 @@ fun RecipeScreen(
                         // Ингредиенты со статусами «есть дома» / «купить» (US 3.1)
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Ингредиенты", style = PolkaTypography.titleMedium, color = PolkaColors.ink)
+                                Text("Ингредиенты", style = MaterialTheme.typography.titleMedium, color = PolkaColors.ink)
                                 Text(
                                     "${state.presentCount} из ${state.totalCount} есть",
-                                    style = PolkaTypography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = PolkaColors.text,
                                 )
                             }
                             recipe.ingredients.forEach { item ->
-                                val atHome = item.ingredient.name in state.pantry
+                                val pantryItem = state.pantryItems.find { it.name == item.ingredient.name }
+                                val atHome = pantryItem != null
+                                val status = when {
+                                    atHome && pantryItem!!.amount.isNotBlank() ->
+                                        "✓ дома · у вас ${pantryItem.amount} ${pantryItem.unit}"
+                                    atHome -> "✓ есть дома"
+                                    else -> "× купить"
+                                }
                                 Row(
                                     Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -175,23 +199,25 @@ fun RecipeScreen(
                                 ) {
                                     Text(
                                         "${item.ingredient.name.replaceFirstChar { it.uppercase() }}, ${item.amount}",
-                                        style = PolkaTypography.bodyMedium,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = PolkaColors.text,
                                     )
                                     Text(
-                                        if (atHome) "✓ есть дома" else "× купить",
-                                        style = PolkaTypography.labelSmall,
+                                        status,
+                                        style = MaterialTheme.typography.labelSmall,
                                         color = if (atHome) PolkaColors.darkGreen else PolkaColors.red,
                                     )
                                 }
                             }
+
+
                         }
 
                         // Шаги приготовления (US 3.1)
                         if (recipe.steps.isNotEmpty()) {
                             HorizontalDivider(color = PolkaColors.border)
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text("Шаги приготовления", style = PolkaTypography.titleMedium, color = PolkaColors.ink)
+                                Text("Шаги приготовления", style = MaterialTheme.typography.titleMedium, color = PolkaColors.ink)
                                 recipe.steps.forEachIndexed { index, step ->
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -207,13 +233,13 @@ fun RecipeScreen(
                                             Text(
                                                 "${index + 1}",
                                                 color = PolkaColors.darkGreen,
-                                                style = PolkaTypography.labelSmall,
+                                                style = MaterialTheme.typography.labelSmall,
                                                 textAlign = TextAlign.Center,
                                             )
                                         }
                                         Text(
                                             step,
-                                            style = PolkaTypography.bodyMedium,
+                                            style = MaterialTheme.typography.bodyMedium,
                                             color = PolkaColors.text,
                                             modifier = Modifier.weight(1f),
                                         )

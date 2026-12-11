@@ -2,6 +2,7 @@ package com.example.polka.domain.repository
 
 import com.example.polka.domain.model.Account
 import com.example.polka.domain.model.Ingredient
+import com.example.polka.domain.model.PantryItem
 import com.example.polka.domain.model.Recipe
 import com.example.polka.domain.model.ShoppingItem
 import com.example.polka.domain.model.Stats
@@ -23,24 +24,40 @@ interface RecipeRepository {
     suspend fun ensureSeeded()
 }
 
-/** Контракт «что есть дома» (реализация — DataStore). */
+/**
+ * Контракт «что есть дома» (реализация — DataStore).
+ * Обновление после спринта 3: продукты хранятся с количеством и единицей.
+ */
 interface PantryRepository {
-    val pantry: Flow<Set<String>>
 
-    suspend fun add(name: String)
+    /** Кладовая: имя + количество + единица; отсортировано по имени. */
+    val pantry: Flow<List<PantryItem>>
+
+    /** Добавить продукт; при совпадении имени количество обновляется. */
+    suspend fun add(name: String, amount: String, unit: String)
+
+    /** Изменить количество/единицу у уже добавленного продукта. */
+    suspend fun update(name: String, amount: String, unit: String)
 
     suspend fun remove(name: String)
 
     suspend fun clear()
+
+    /** Разовая миграция старой кладовой (только имена) — из спринтов 1–3. */
+    suspend fun migrateLegacy()
 }
 
-/** Контракт избранного (US 4.1, реализация — Room; спринт 3 добавил зеркало в Supabase). */
+/**
+ * Контракт избранного (US 4.1; обновление «данные по аккаунтам»:
+ * у каждого владельца — гостя и аккаунта — свой список, при входе
+ * локальный раздел замещается облачным).
+ */
 interface FavoritesRepository {
 
-    /** Избранные рецепты, сначала новые. */
+    /** Избранные рецепты текущего владельца, сначала новые. */
     val favoriteRecipes: Flow<List<Recipe>>
 
-    /** Активна ли закладка у конкретного рецепта. */
+    /** Активна ли закладка у конкретного рецепта для текущего владельца. */
     fun isFavorite(id: Long): Flow<Boolean>
 
     suspend fun addFavorite(id: Long)
@@ -48,10 +65,14 @@ interface FavoritesRepository {
     suspend fun removeFavorite(id: Long)
 }
 
-/** Контракт списка покупок (US 4.2, реализация — Room; спринт 3 добавил зеркало в Supabase). */
+/**
+ * Контракт списка покупок (US 4.2; обновление «данные по аккаунтам»:
+ * свой список у каждого владельца, при входе локальный раздел
+ * замещается облачным).
+ */
 interface ShoppingRepository {
 
-    /** Позиции в порядке добавления. */
+    /** Позиции текущего владельца в порядке добавления. */
     val items: Flow<List<ShoppingItem>>
 
     /** Добавить позиции; дубликаты по имени игнорируются (количество не затирается). */
@@ -59,11 +80,15 @@ interface ShoppingRepository {
 
     suspend fun setChecked(id: Long, checked: Boolean)
 
-    /** Очистить список полностью. */
+    /** Очистить список текущего владельца. */
     suspend fun clear()
 }
 
-/** Контракт счётчиков статистики (US 5.1, реализация — DataStore). */
+/**
+ * Контракт счётчиков статистики (US 5.1; обновление «данные по аккаунтам»:
+ * счётчики у каждого владельца свои, у аккаунта — ещё и облачная копия
+ * в таблице user_stats; при входе локальные замещаются облачными).
+ */
 interface StatsRepository {
     val stats: Flow<Stats>
 
@@ -101,4 +126,3 @@ interface SettingsRepository {
 
     suspend fun setLargeText(enabled: Boolean)
 }
-

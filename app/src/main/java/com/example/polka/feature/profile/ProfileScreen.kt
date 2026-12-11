@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -33,11 +34,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
-import com.example.polka.core.ui.theme.PolkaTypography
 
 /**
  * Спринт 3: вкладка «Профиль» вместо заглушки ProfileStubScreen.
@@ -61,7 +60,7 @@ fun ProfileScreen(
             .padding(PolkaDimens.pagePadding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Профиль", style = PolkaTypography.headlineSmall, color = PolkaColors.ink)
+        Text("Профиль", style = MaterialTheme.typography.headlineSmall, color = PolkaColors.ink)
 
         when (val account = state.account) {
             null -> GuestCard(onLogin = onLogin)
@@ -88,7 +87,7 @@ fun ProfileScreen(
             ) {
                 Icon(Icons.Default.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Выйти из аккаунта", fontWeight = FontWeight.SemiBold)
+                Text("Выйти из аккаунта", style = MaterialTheme.typography.titleMedium)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -118,21 +117,20 @@ private fun GuestCard(onLogin: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Text(
             "Вы в гостевом режиме",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge,
             color = PolkaColors.ink,
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Рецепты, избранное и покупки хранятся\nна устройстве. Войдите — и они появятся\nна всех ваших устройствах.",
-            fontSize = 14.sp,
-            lineHeight = 19.sp,
+            "Рецепты, избранное и покупки хранятся на устройстве. Войдите — и они появятся на всех ваших устройствах.",
+            style = MaterialTheme.typography.bodyMedium,
             color = PolkaColors.text,
             textAlign = TextAlign.Center,
         )
+
         Spacer(Modifier.height(12.dp))
         Button(onClick = onLogin, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-            Text("Войти или зарегистрироваться", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("Войти или зарегистрироваться", fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -158,18 +156,19 @@ private fun AccountCard(account: com.example.polka.domain.model.Account) {
             Text(
                 account.displayName.take(1).uppercase(),
                 color = PolkaColors.darkGreen,
-                fontSize = 24.sp,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
             )
         }
         Spacer(Modifier.size(16.dp))
         Column {
-            Text(account.displayName, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PolkaColors.ink)
-            Text(account.email, fontSize = 14.sp, color = PolkaColors.text)
+            Text(account.displayName, style = MaterialTheme.typography.titleLarge, color = PolkaColors.ink)
+            Text(account.email, style = MaterialTheme.typography.bodyMedium, color = PolkaColors.text)
         }
     }
 }
 
+/** Настройка 55+: укрупнение шрифтов всего интерфейса. */
 /** Настройка 55+: укрупнение шрифтов всего интерфейса. */
 @Composable
 private fun LargeTextCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
@@ -180,19 +179,18 @@ private fun LargeTextCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
             .background(PolkaColors.mint.copy(alpha = 0.7f))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.fillMaxWidth(0.75f)) {
+        Column(Modifier.weight(1f)) {
             Text(
                 "Крупный шрифт",
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = PolkaColors.darkGreen,
             )
             Text(
-                "Шрифты и подписи на всех экранах\nстанут больше — удобно для глаз.",
-                fontSize = 14.sp,
-                lineHeight = 19.sp,
+                "Шрифты и подписи на всех экранах станут больше — удобно для глаз.",
+                style = MaterialTheme.typography.bodyMedium,
                 color = PolkaColors.text,
             )
         }

@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,16 +37,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+//import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+//import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.polka.core.ui.theme.PolkaColors
+import androidx.activity.compose.LocalActivity
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 /** Оттенки формы — из макета (PolkaScreens.kt, AuthField). */
 private val FieldLabel = Color(0xFF72796F)
@@ -56,6 +58,8 @@ private val FieldPlaceholder = Color(0xFF8E938B)
  *
  * Экран по макету LoginScreen: вкладки «Вход/Регистрация», показ пароля,
  * гостевая кнопка «Продолжить без регистрации».
+ * Типографика берётся из MaterialTheme — текст масштабируется
+ * настройкой «Крупный шрифт» (US 3.2).
  */
 @Composable
 fun LoginScreen(
@@ -91,7 +95,7 @@ fun LoginScreen(
                 Text(
                     "Продолжить без регистрации",
                     color = PolkaColors.green,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                 )
             }
@@ -138,9 +142,11 @@ fun RegistrationScreen(
  */
 @Composable
 private fun activityAuthViewModel(): AuthViewModel {
-    val activity = LocalContext.current as ComponentActivity
+    val activity = LocalActivity.current as? ComponentActivity
+        ?: error("AuthViewModel: ComponentActivity не найдена в иерархии")
     return viewModel(viewModelStoreOwner = activity)
 }
+
 
 @Composable
 private fun AuthScreen(
@@ -170,15 +176,13 @@ private fun AuthScreen(
                 .background(PolkaColors.mint)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             color = PolkaColors.green,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(32.dp))
         Text(
             title,
-            fontSize = 24.sp,
-            lineHeight = 32.sp,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
@@ -186,8 +190,7 @@ private fun AuthScreen(
             subtitle,
             modifier = Modifier.widthIn(max = 290.dp),
             color = PolkaColors.text,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
@@ -255,8 +258,7 @@ private fun AuthScreen(
             }
             Text(
                 if (state.isRegistration) "Зарегистрироваться" else "Войти",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
             )
         }
         state.serverError?.let { error ->
@@ -264,8 +266,7 @@ private fun AuthScreen(
             Text(
                 error,
                 color = PolkaColors.red,
-                fontSize = 14.sp,
-                lineHeight = 19.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 290.dp),
             )
@@ -288,7 +289,7 @@ private fun AuthTab(label: String, selected: Boolean, modifier: Modifier, onClic
             Modifier.padding(vertical = 8.dp),
             textAlign = TextAlign.Center,
             color = if (selected) PolkaColors.white else PolkaColors.green,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
         )
     }
@@ -311,7 +312,7 @@ private fun AuthField(
             label,
             Modifier.padding(horizontal = 4.dp),
             color = FieldLabel,
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
         )
         OutlinedTextField(
@@ -320,14 +321,16 @@ private fun AuthField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            placeholder = { Text(placeholder, fontSize = 14.sp, color = FieldPlaceholder) },
+            placeholder = {
+                Text(placeholder, color = FieldPlaceholder, style = MaterialTheme.typography.bodyMedium)
+            },
             isError = errorText != null,
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             visualTransformation = if (password && !showPassword) PasswordVisualTransformation() else VisualTransformation.None,
             supportingText = if (errorText != null) {
-                { Text(errorText, fontSize = 12.sp, color = PolkaColors.red) }
+                { Text(errorText, color = PolkaColors.red, style = MaterialTheme.typography.labelMedium) }
             } else {
                 null
             },
@@ -345,5 +348,3 @@ private fun AuthField(
         )
     }
 }
-
-

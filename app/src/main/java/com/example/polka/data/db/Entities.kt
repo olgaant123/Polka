@@ -70,9 +70,17 @@ data class RecipeStepEntity(
     val text: String,
 )
 
-/** Избранное (спринт 2, US 4.1). */
+/**
+ * Избранное (US 4.1; данные по разделам владельца).
+ *
+ * ownerId — идентификатор раздела данных: «guest» для гостевого режима
+ * или UUID аккаунта Supabase. Одна и та же таблица хранит избранное
+ * гостя и каждого аккаунта, входившего на этом устройстве, — переключение
+ * между разделами происходит по ownerId без потери чужих строк.
+ */
 @Entity(
     tableName = "favorites",
+    primaryKeys = ["ownerId", "recipeId"],
     foreignKeys = [
         ForeignKey(
             entity = RecipeEntity::class,
@@ -83,22 +91,28 @@ data class RecipeStepEntity(
     ],
 )
 data class FavoriteEntity(
-    @PrimaryKey val recipeId: Long,
+    val ownerId: String,     // "guest" или UUID пользователя
+    val recipeId: Long,
     val addedAt: Long = System.currentTimeMillis(),
 )
 
-/** Позиция списка покупок (спринт 2, US 4.2). */
+/**
+ * Позиция списка покупок (US 4.2; данные по разделам владельца).
+ *
+ * Уникальность имени теперь в пределах раздела: «молоко» может быть
+ * и в списке гостя, и в списке аккаунта — это две разные строки.
+ */
 @Entity(
     tableName = "shopping_items",
     indices = [
-        Index(value = ["name"], unique = true), // дубликаты по имени игнорируются при вставке
+        Index(value = ["ownerId", "name"], unique = true), // дубликаты игнорируются при вставке
     ],
 )
 data class ShoppingItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val ownerId: String,     // "guest" или UUID пользователя
     val name: String,        // нормализованное
     val amount: String,
     val isChecked: Boolean = false,
     val addedAt: Long = System.currentTimeMillis(),
 )
-

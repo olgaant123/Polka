@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
@@ -13,6 +12,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -32,9 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.polka.core.ui.theme.PolkaColors
-import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTheme
-import com.example.polka.core.ui.theme.PolkaTypography
 import com.example.polka.feature.auth.LoginScreen
 import com.example.polka.feature.auth.RegistrationScreen
 import com.example.polka.feature.favorites.FavoritesScreen
@@ -45,6 +44,10 @@ import com.example.polka.feature.search.PickScreen
 import com.example.polka.feature.settings.SettingsViewModel
 import com.example.polka.feature.shopping.ShoppingListScreen
 import com.example.polka.feature.stats.StatisticsScreen
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+
 
 /**
  * Спринт 3: корневая навигация — 5 вкладок нижнего бара из макета плюс
@@ -52,7 +55,8 @@ import com.example.polka.feature.stats.StatisticsScreen
  * регистрации `register` (экраны авторизации — без нижнего бара).
  *
  * Тема строится с учётом настройки «Крупный шрифт» (55+): значение
- * читается до отрисовки любого экрана.
+ * читается до отрисовки любого экрана. Ярлыки нижнего бара растут
+ * щадяще (1.1x), чтобы длинные слова вроде «Статистика» влезали в строку.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,13 +65,14 @@ class MainActivity : ComponentActivity() {
             val settings: SettingsViewModel = viewModel()
             val largeText by settings.largeText.collectAsState()
             PolkaTheme(largeText = largeText) {
-                PolkaNavRoot()
+                PolkaNavRoot(largeText = largeText)
             }
         }
     }
 }
 
 private object Routes {
+    const val GATE = "gate"      // стартовая развилка
     const val PICK = "pick"
     const val RESULTS = "results"
     const val RECIPE = "recipe/{id}"
@@ -82,7 +87,11 @@ private object Routes {
 }
 
 /** Вкладки нижней навигации — как в макете (PolkaBottomBar). */
-private data class Tab(val route: String, val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private data class Tab(
+    val route: String,
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+)
 
 private val tabs = listOf(
     Tab(Routes.PICK, "Подбор", Icons.Default.Restaurant),
@@ -93,11 +102,14 @@ private val tabs = listOf(
 )
 
 @Composable
-private fun PolkaNavRoot() {
+private fun PolkaNavRoot(largeText: Boolean) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute in tabs.map { it.route }
+    val showBottomBar = currentRoute in tabs.map { it.route } ||
+            currentRoute == Routes.RESULTS ||
+            currentRoute == Routes.RECIPE
+
 
     Scaffold(
         containerColor = PolkaColors.canvas,
@@ -105,17 +117,23 @@ private fun PolkaNavRoot() {
             if (showBottomBar) {
                 PolkaBottomBar(
                     selected = currentRoute,
+                    largeText = largeText,
                     onSelect = { navController.navigateToTab(it) },
                 )
             }
         },
     ) { padding ->
+
         NavHost(
             navController = navController,
             startDestination = Routes.PICK,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            enterTransition = { fadeIn(tween(120)) },
+            exitTransition = { fadeOut(tween(90)) },
+            popEnterTransition = { fadeIn(tween(120)) },
+            popExitTransition = { fadeOut(tween(90)) },
         ) {
             composable(Routes.PICK) {
                 PickScreen(onResults = { navController.navigate(Routes.RESULTS) })
@@ -179,9 +197,19 @@ private fun NavHostController.navigateToTab(route: String) {
 }
 
 @Composable
-private fun PolkaBottomBar(selected: String?, onSelect: (String) -> Unit) {
+private fun PolkaBottomBar(
+    selected: String?,
+    largeText: Boolean,
+    onSelect: (String) -> Unit,
+) {
+    // Щадящий масштаб только для ярлыков панели: при крупном шрифте
+    // ярлык растёт на 1.1 вместо общего коэффициента темы, поэтому
+    // «Статистика» влезает в одну строку без переноса и обрезания.
+    val barScale = if (largeText) 1.2f else 1f
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(
+        fontSize = 11.sp * barScale, // 11.sp — базовый labelSmall в Material 3
+    )
     NavigationBar(
-        modifier = Modifier.height(PolkaDimens.navHeight),
         containerColor = PolkaColors.white,
         tonalElevation = 0.dp,
     ) {
@@ -191,7 +219,9 @@ private fun PolkaBottomBar(selected: String?, onSelect: (String) -> Unit) {
                 selected = active,
                 onClick = { onSelect(tab.route) },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(tab.label, style = PolkaTypography.labelSmall, maxLines = 1) },
+                label = {
+                    Text(tab.label, style = labelStyle, maxLines = 1)
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = PolkaColors.darkGreen,
                     selectedTextColor = PolkaColors.darkGreen,
@@ -203,4 +233,3 @@ private fun PolkaBottomBar(selected: String?, onSelect: (String) -> Unit) {
         }
     }
 }
-

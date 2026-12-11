@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.polka.core.ui.theme.PolkaColors
 import com.example.polka.core.ui.theme.PolkaDimens
 import com.example.polka.core.ui.theme.PolkaTypography
+import androidx.compose.material3.MaterialTheme
 
 /** Экран «Статистика» (US 5.1) — по макету StatisticsScreen из Figma. */
 @Composable
@@ -37,7 +38,7 @@ fun StatisticsScreen(
         Column(Modifier.fillMaxSize()) {
             Text(
                 "Статистика",
-                style = PolkaTypography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmall,
                 color = PolkaColors.ink,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -61,12 +62,12 @@ fun StatisticsScreen(
                 )
             }
             Text(
-                "Нажмите «Приготовлено» в карточке рецепта,\nи счётчик вырастет.",
+                "Нажмите «Приготовлено» в карточке рецепта, и счётчик вырастет.",
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 20.dp),
                 color = PolkaColors.text,
-                style = PolkaTypography.labelSmall,
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
         }
@@ -87,13 +88,14 @@ private fun StatCard(value: String, label: String, modifier: Modifier = Modifier
         Text(
             value,
             color = PolkaColors.darkGreen,
-            style = TextStyle(fontSize = 36.sp, lineHeight = 40.sp),
+            style = MaterialTheme.typography.headlineLarge,
         )
         Text(
             label,
             color = PolkaColors.text,
-            style = PolkaTypography.labelSmall,
+            style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center,
+            maxLines = 2,
         )
     }
 }

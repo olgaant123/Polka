@@ -1,11 +1,12 @@
 package com.example.polka.data.remote
 
+import com.example.polka.domain.model.Stats
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.*
 
 /**
  * Спринт 3: все обращения к пользовательским таблицам Supabase
- * (profiles, favorites, shopping_items — листинг 2 руководства).
+ * (profiles, favorites, shopping_items, user_stats — листинг 2 руководства).
  *
  * Функции — suspend, без своей обработки ошибок: вызывающие решают,
  * что критично (вход/регистрация — ошибка показывается на форме),
@@ -93,5 +94,27 @@ class SupabaseUserData(private val postgrest: Postgrest) {
             filter { eq("user_id", userId) }
         }
     }
-}
 
+    // ----- Статистика (новая таблица user_stats, SQL в supabase/user_stats.sql) -----
+
+    /** Счётчики аккаунта; у нового пользователя строки ещё нет — нули. */
+    suspend fun fetchStats(userId: String): Stats =
+        postgrest.from("user_stats").select {
+            filter { eq("user_id", userId) }
+        }.decodeList<UserStatsRow>().firstOrNull()?.let {
+            Stats(foundRecipes = it.found_recipes, cookedRecipes = it.cooked_recipes)
+        } ?: Stats()
+
+    /** Полная перезапись счётчиков аккаунта (абсолютные значения, не дельты). */
+    suspend fun pushStats(userId: String, found: Int, cooked: Int) {
+        postgrest.from("user_stats").upsert(
+            UserStatsRow(
+                user_id = userId,
+                found_recipes = found,
+                cooked_recipes = cooked,
+            )
+        ) {
+            onConflict = "user_id"
+        }
+    }
+}
