@@ -47,7 +47,12 @@ import androidx.compose.ui.unit.dp
 //import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.polka.core.ui.theme.PolkaColors
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.polka.R
+import com.example.polka.core.ui.theme.PolkaTypography
 
 /** Оттенки формы — из макета (PolkaScreens.kt, AuthField). */
 private val FieldLabel = Color(0xFF72796F)
@@ -169,7 +174,32 @@ private fun AuthScreen(
             .padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(PolkaColors.green.copy(alpha = 0.15f))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.logo_polka),
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "Полка",
+                    style = PolkaTypography.headlineSmall,
+                    color = PolkaColors.darkGreen,
+                )
+            }
+        }
+
+        /*Text(
             "◢ Полка",
             modifier = Modifier
                 .clip(CircleShape)
@@ -178,7 +208,7 @@ private fun AuthScreen(
             color = PolkaColors.green,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-        )
+        )*/
         Spacer(Modifier.height(32.dp))
         Text(
             title,

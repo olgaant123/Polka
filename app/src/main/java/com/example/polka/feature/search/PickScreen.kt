@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -114,7 +115,7 @@ fun PickScreen(
                     color = PolkaColors.darkGreen,
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
                 "Что есть дома? Добавьте продукты с количеством — подберём рецепты.",
                 style = PolkaTypography.bodyMedium,
@@ -296,6 +297,9 @@ private fun EditPantryItemDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp),
+        tonalElevation = 6.dp,
         title = {
             Text(
                 item.name.replaceFirstChar { it.uppercase() },
