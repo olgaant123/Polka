@@ -68,38 +68,54 @@ class RecipeRepositoryImpl(
             .map { Ingredient(it.id, it.name) }
     }
 
-    /** Первый запуск: справочник из Supabase, если доступен; иначе — локальный recipes.json. */
+    /**
+     * Синхронизация справочника при запуске: Supabase — источник истины,
+     * локальный recipes.json — запасной вариант, если облако недоступно
+     * и база ещё пуста (первый запуск без сети).
+     */
     override suspend fun ensureSeeded() {
-        if (dao.countRecipes() > 0) return
-
         val remote: List<RecipeDto>? = try {
             supabase.from("recipes").select().decodeList<RecipeDto>()
         } catch (e: Exception) {
-            Log.e("Seeding", "Supabase недоступен, сеем из assets", e)
+            Log.e("Sync", "Supabase недоступен", e)
             null
         }
 
-        // Источник данных: Supabase, если скачался; иначе локальный recipes.json
-        val recipes: List<RecipeDto> = when {
-            remote != null && remote.isNotEmpty() -> remote
-            else -> RecipeSeedLoader.parse(assets).recipes.map { r ->
-                RecipeDto(
-                    id = r.id,
-                    name = r.name,
-                    imageUrl = r.imageUrl,
-                    minutes = r.minutes,
-                    servings = r.servings,
-                    ingredients = r.ingredients.map { ing ->
-                        IngredientDto(
-                            name = ing.name,
-                            amount = ing.amount,
-                            essential = ing.essential
-                        )
-                    },
-                    steps = r.steps,
-                )
-            }
+        if (!remote.isNullOrEmpty()) {
+            Log.d("Sync", "Получено рецептов: ${remote.size}, первый: ${remote.first().name}")
+            insertAll(remote)
+            return
         }
+
+        // Облако недоступно — сеем из assets только если база пустая
+        if (dao.countRecipes() == 0) {
+            Log.d("Sync", "Сеем рецепты из assets/recipes.json")
+            insertAll(seedFromAssets())
+        }
+    }
+
+    /** Разбор локального recipes.json в тот же формат DTO, что приходит из облака. */
+    private fun seedFromAssets(): List<RecipeDto> =
+        RecipeSeedLoader.parse(assets).recipes.map { r ->
+            RecipeDto(
+                id = r.id,
+                name = r.name,
+                imageUrl = r.imageUrl,
+                minutes = r.minutes,
+                servings = r.servings,
+                ingredients = r.ingredients.map { ing ->
+                    IngredientDto(
+                        name = ing.name,
+                        amount = ing.amount,
+                        essential = ing.essential
+                    )
+                },
+                steps = r.steps,
+            )
+        }
+
+    /** Запись списка рецептов в Room: рецепты, справочник ингредиентов, связки и шаги. */
+    private suspend fun insertAll(recipes: List<RecipeDto>) {
         if (recipes.isEmpty()) return
 
         val ingredientIds = HashMap<String, Long>() // имя → id (справочник общий)
@@ -125,5 +141,6 @@ class RecipeRepositoryImpl(
         }
         dao.insertRecipeIngredients(links)
         dao.insertSteps(steps)
+        Log.d("Sync", "Записано в Room: ${recipes.size} рецептов")
     }
 }
