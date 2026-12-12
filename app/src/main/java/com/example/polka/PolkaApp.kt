@@ -67,8 +67,6 @@ class AppContainer(context: Context) {
         RecipeRepositoryImpl(context.applicationContext, database.recipeDao(), SupabaseClient.client)
 
 
-    val pantryRepository: PantryRepository =
-        PantryRepositoryImpl(context.applicationContext)
 
     // ----- Спринт 3: аккаунт и настройки -----
 
@@ -77,13 +75,14 @@ class AppContainer(context: Context) {
     val accountRepository: AccountRepository =
         AccountRepositoryImpl(SupabaseClient.client.auth, remoteData)
 
-    val settingsRepository: SettingsRepository =
-        SettingsRepositoryImpl(context.applicationContext)
-
-    // ----- Обновление «данные по аккаунтам»: владелец активного раздела -----
-
     /** «guest» или UUID вошедшего — переключает все разделовые данные. */
     val ownerProvider = OwnerProvider(accountRepository)
+
+    val pantryRepository: PantryRepository =
+        PantryRepositoryImpl(context.applicationContext, ownerProvider)
+
+    val settingsRepository: SettingsRepository =
+        SettingsRepositoryImpl(context.applicationContext)
 
     // ----- Локальные репозитории с разделами по владельцу -----
 

@@ -30,8 +30,9 @@ interface RecipeDao {
 
     // ---------- рецепты ----------
 
+
     @Transaction
-    @Query("SELECT * FROM recipes ORDER BY name")
+    @Query("SELECT * FROM recipes ORDER BY minutes ASC, name COLLATE NOCASE")
     fun observeAllWithIngredients(): Flow<List<RecipeWithIngredients>>
 
     @Transaction
@@ -55,6 +56,20 @@ interface RecipeDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSteps(steps: List<RecipeStepEntity>)
+
+    // ---------- полная замена справочника при синхронизации ----------
+
+    @Query("DELETE FROM recipe_ingredients")
+    suspend fun clearRecipeIngredients()
+
+    @Query("DELETE FROM steps")
+    suspend fun clearSteps()
+
+    @Query("DELETE FROM ingredients")
+    suspend fun clearIngredients()
+
+    @Query("DELETE FROM recipes")
+    suspend fun clearRecipes()
 
     // ---------- избранное (US 4.1; разделы по владельцу) ----------
 

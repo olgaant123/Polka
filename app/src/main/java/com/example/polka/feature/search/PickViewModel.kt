@@ -1,6 +1,7 @@
 package com.example.polka.feature.search
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.polka.PolkaApp
@@ -36,6 +37,15 @@ class PickViewModel(app: Application) : AndroidViewModel(app) {
     private val recipeRepo = container.recipeRepository
     private val pantryRepo = container.pantryRepository
 
+    init {
+        viewModelScope.launch {
+            try {
+                recipeRepo.ensureSeeded()
+            } catch (e: Exception) {
+                Log.e("Sync", "Синхронизация с экрана ввода не удалась", e)
+            }
+        }
+    }
     private val query = MutableStateFlow("")
     private val suggestions = MutableStateFlow<List<String>>(emptyList())
     private var searchJob: Job? = null

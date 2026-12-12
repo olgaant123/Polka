@@ -20,12 +20,17 @@ import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
 
 class RecipeRepositoryImpl(
     context: Context,
     private val dao: RecipeDao,
     private val supabase: SupabaseClient,
 ) : RecipeRepository {
+
+    private val syncMutex = Mutex()
 
     private val assets = context.assets
 
@@ -73,7 +78,7 @@ class RecipeRepositoryImpl(
      * локальный recipes.json — запасной вариант, если облако недоступно
      * и база ещё пуста (первый запуск без сети).
      */
-    override suspend fun ensureSeeded() {
+    override suspend fun ensureSeeded() = syncMutex.withLock {
         val remote: List<RecipeDto>? = try {
             supabase.from("recipes").select().decodeList<RecipeDto>()
         } catch (e: Exception) {
@@ -115,10 +120,16 @@ class RecipeRepositoryImpl(
         }
 
     /** Запись списка рецептов в Room: рецепты, справочник ингредиентов, связки и шаги. */
+    /** Полная замена локального справочника данными из источника. */
     private suspend fun insertAll(recipes: List<RecipeDto>) {
         if (recipes.isEmpty()) return
 
-        val ingredientIds = HashMap<String, Long>() // имя → id (справочник общий)
+        dao.clearRecipeIngredients()
+        dao.clearSteps()
+        dao.clearIngredients()
+        dao.clearRecipes()
+
+        val ingredientIds = HashMap<String, Long>()
         val links = mutableListOf<RecipeIngredientEntity>()
         val steps = mutableListOf<RecipeStepEntity>()
 

@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import com.example.polka.data.local.OwnerProvider
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import com.example.polka.data.local.DataOwner
+
 
 private val Context.pantryDataStore by preferencesDataStore(name = "pantry")
 
@@ -36,32 +41,37 @@ private data class PantryEntry(
  * Имя — ключ уникальности: повторный ввод того же продукта обновляет
  * его количество и единицу.
  */
-class PantryRepositoryImpl(private val context: Context) : PantryRepository {
+class PantryRepositoryImpl(
+    private val context: Context,
+    private val ownerProvider: OwnerProvider,
+) : PantryRepository {
 
-    private val jsonKey = stringPreferencesKey("items_json")
+    // Ключ теперь свой у каждого владельца: «items_json_guest»,
+    // «items_json_<UUID аккаунта>». Старый общий ключ мигрирует в гостевой.
+    private fun jsonKeyFor(owner: String) = stringPreferencesKey("items_json_$owner")
     private val legacyKey = stringSetPreferencesKey("items") // формат спринтов 1–3
+    private val sharedLegacyJsonKey = stringPreferencesKey("items_json") // общий ключ до разделения
 
     private val json = Json { ignoreUnknownKeys = true }
     private val listSerializer = ListSerializer(PantryEntry.serializer())
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override val pantry: Flow<List<PantryItem>> =
-        context.pantryDataStore.data.map { prefs ->
-            prefs[jsonKey]
-                ?.let { raw ->
-                    runCatching { json.decodeFromString(listSerializer, raw) }
-                        .getOrDefault(emptyList())
-                }
-                .orEmpty()
-                .map { PantryItem(it.name, it.amount, it.unit) }
-                .sortedBy { it.name }
+        ownerProvider.owner.flatMapLatest { owner ->
+            context.pantryDataStore.data.map { prefs ->
+                readEntries(prefs, owner)
+                    .map { PantryItem(it.name, it.amount, it.unit) }
+                    .sortedBy { it.name }
+            }
         }
 
     override suspend fun add(name: String, amount: String, unit: String) {
         val clean = normalizeName(name)
         if (clean.isEmpty()) return
+        val owner = ownerProvider.current()
         context.pantryDataStore.edit { prefs ->
-            val entries = readEntries(prefs).filterNot { it.name == clean }
-            prefs[jsonKey] = json.encodeToString(
+            val entries = readEntries(prefs, owner).filterNot { it.name == clean }
+            prefs[jsonKeyFor(owner)] = json.encodeToString(
                 listSerializer,
                 entries + PantryEntry(clean, amount.trim(), unit),
             )
@@ -70,55 +80,73 @@ class PantryRepositoryImpl(private val context: Context) : PantryRepository {
 
     override suspend fun update(name: String, amount: String, unit: String) {
         val clean = normalizeName(name)
+        val owner = ownerProvider.current()
         context.pantryDataStore.edit { prefs ->
-            val entries = readEntries(prefs).map {
+            val entries = readEntries(prefs, owner).map {
                 if (it.name == clean) PantryEntry(clean, amount.trim(), unit) else it
             }
-            prefs[jsonKey] = json.encodeToString(listSerializer, entries)
+            prefs[jsonKeyFor(owner)] = json.encodeToString(listSerializer, entries)
         }
     }
 
     override suspend fun remove(name: String) {
         val clean = normalizeName(name)
+        val owner = ownerProvider.current()
         context.pantryDataStore.edit { prefs ->
-            prefs[jsonKey] = json.encodeToString(
+            prefs[jsonKeyFor(owner)] = json.encodeToString(
                 listSerializer,
-                readEntries(prefs).filterNot { it.name == clean },
+                readEntries(prefs, owner).filterNot { it.name == clean },
             )
         }
     }
 
     override suspend fun clear() {
-        context.pantryDataStore.edit { it[jsonKey] = "[]" }
+        val owner = ownerProvider.current()
+        context.pantryDataStore.edit { it[jsonKeyFor(owner)] = "[]" }
     }
 
     /**
-     * Один раз при старте приложения переносит старую кладовую (имена без
-     * количества) в новый формат и удаляет старый ключ. Вызывается
-     * из PolkaApp в скоупе приложения.
+     * Один раз при старте приложения: старая кладовая (имена без количества
+     * и/или общий ключ до разделения по владельцам) переносится в гостевой
+     * раздел. Вызывается из PolkaApp в скоупе приложения.
      */
     override suspend fun migrateLegacy() {
         context.pantryDataStore.edit { prefs ->
+            val guestKey = jsonKeyFor(DataOwner.GUEST)
+
+            // 1) Старейший формат: набор имён в ключе «items».
             val legacy = prefs[legacyKey]
             if (legacy != null) {
-                val current = prefs[jsonKey]
-                    ?.let { raw -> runCatching { json.decodeFromString(listSerializer, raw) }.getOrNull() }
-                if (current == null || current.isEmpty()) {
-                    // старые продукты переносятся без количества
-                    val migrated = legacy
-                        .filter { it.isNotBlank() }
-                        .map { PantryEntry(normalizeName(it)) }
-                    if (migrated.isNotEmpty()) {
-                        prefs[jsonKey] = json.encodeToString(listSerializer, migrated)
-                    }
+                val migrated = legacy
+                    .filter { it.isNotBlank() }
+                    .map { PantryEntry(normalizeName(it)) }
+                val existing = readEntries(prefs, DataOwner.GUEST)
+                if (migrated.isNotEmpty() && existing.isEmpty()) {
+                    prefs[guestKey] = json.encodeToString(listSerializer, migrated)
                 }
                 prefs.remove(legacyKey)
+            }
+
+            // 2) Общий ключ «items_json» до введения разделов — в гостевой раздел.
+            val shared = prefs[sharedLegacyJsonKey]
+            if (shared != null) {
+                val sharedEntries = runCatching {
+                    json.decodeFromString(listSerializer, shared)
+                }.getOrNull().orEmpty()
+                val existing = readEntries(prefs, DataOwner.GUEST)
+                if (sharedEntries.isNotEmpty() && existing.isEmpty()) {
+                    prefs[guestKey] = json.encodeToString(listSerializer, sharedEntries)
+                }
+                prefs.remove(sharedLegacyJsonKey)
             }
         }
     }
 
-    private fun readEntries(prefs: androidx.datastore.preferences.core.Preferences): List<PantryEntry> =
-        prefs[jsonKey]
+    private fun readEntries(
+        prefs: androidx.datastore.preferences.core.Preferences,
+        owner: String,
+    ): List<PantryEntry> =
+        prefs[jsonKeyFor(owner)]
             ?.let { raw -> runCatching { json.decodeFromString(listSerializer, raw) }.getOrDefault(emptyList()) }
             .orEmpty()
 }
